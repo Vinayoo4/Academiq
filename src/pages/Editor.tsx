@@ -12,16 +12,65 @@ export const Editor: React.FC = () => {
     // Load current draft
     const draft = api.getDraft();
     if (draft) {
-      setContent(draft);
+      // Simulate draft restore prompt
+      if (window.confirm("A local draft was found. Do you want to restore it?")) {
+        setContent(draft);
+      } else {
+        setContent({
+          name: '', bio: '', services: [], links: [], testimonials: [],
+          visibleSections: { bio: true, services: true, links: true, testimonials: true }, layout: 'default'
+        });
+      }
+    } else {
+        setContent({
+          name: '', bio: '', services: [], links: [], testimonials: [],
+          visibleSections: { bio: true, services: true, links: true, testimonials: true }, layout: 'default'
+        });
     }
   }, []);
 
+  const [slug, setSlug] = useState<string>('');
+  const [slugError, setSlugError] = useState<string>('');
+  const [showPreview, setShowPreview] = useState(false);
+  const [views, setViews] = useState(0);
+
+  useEffect(() => {
+    setSlug(api.getDraftSlug());
+    setViews(api.getDraftViews());
+  }, []);
+
+  useEffect(() => {
+      const handler = setTimeout(() => {
+          if (content) {
+              api.saveDraft(content, slug);
+              setSaveStatus('Draft auto-saved');
+              setTimeout(() => setSaveStatus(''), 2000);
+          }
+      }, 800);
+
+      return () => {
+          clearTimeout(handler);
+      };
+  }, [content, slug]);
+
   const handleSave = () => {
     if (content) {
-      api.saveDraft(content);
-      setSaveStatus('Saved to Local Draft!');
+      if (slug && !api.isSlugAvailable(slug, 'demo-1')) {
+          setSlugError('Slug is already taken.');
+          return;
+      }
+      setSlugError('');
+      api.saveDraft(content, slug);
+      setSaveStatus('Published!');
       setTimeout(() => setSaveStatus(''), 2000);
     }
+  };
+
+  const copyLink = () => {
+      const url = `${window.location.origin}/${slug}`;
+      navigator.clipboard.writeText(url);
+      setSaveStatus('Link copied!');
+      setTimeout(() => setSaveStatus(''), 2000);
   };
 
   if (!content) return <div className="p-8">Loading Editor...</div>;
@@ -52,15 +101,37 @@ export const Editor: React.FC = () => {
         <div className="md:col-span-2 space-y-6">
           <div className="flex justify-between items-center bg-white p-4 rounded-xl shadow-sm sticky top-4 z-10">
             <div>
-              <h1 className="text-2xl font-bold">Profile Editor</h1>
+              <div className="flex items-center gap-3">
+                  <h1 className="text-2xl font-bold">Profile Editor</h1>
+                  <span className="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded flex items-center gap-1">
+                      👁 {views} views
+                  </span>
+              </div>
               <p className="text-sm text-gray-500">Works offline. Drafts saved locally.</p>
             </div>
             <div className="flex items-center space-x-4">
                 <span className="text-sm font-medium text-green-600">{saveStatus}</span>
-                <Button color="primary" onPress={handleSave}>Save Draft</Button>
-                <Button variant="flat" onPress={() => history.push('/alice')}>Preview</Button>
+                <Button color="primary" onPress={handleSave}>Publish</Button>
+                <Button variant="flat" onPress={() => setShowPreview(!showPreview)}>{showPreview ? 'Close Preview' : 'Preview'}</Button>
             </div>
           </div>
+
+          <Card>
+            <CardBody className="space-y-4">
+              <h2 className="text-xl font-semibold">Publish Settings</h2>
+              <div className="flex gap-4 items-start">
+                  <Input
+                    label="Public URL Slug"
+                    value={slug}
+                    onChange={e => setSlug(e.target.value)}
+                    isInvalid={!!slugError}
+                    errorMessage={slugError}
+                    className="flex-1"
+                  />
+                  <Button onPress={copyLink} disabled={!slug} variant="flat">Copy Link</Button>
+              </div>
+            </CardBody>
+          </Card>
 
           <Card>
             <CardBody className="space-y-4">
@@ -155,21 +226,50 @@ export const Editor: React.FC = () => {
 
         </div>
 
-        {/* Sidebar Settings */}
+        {/* Sidebar Settings and Preview */}
         <div className="space-y-6">
+          {showPreview && (
+              <Card className="mb-6 border-2 border-blue-400">
+                  <CardBody className="p-0">
+                      <div className="bg-blue-100 p-2 text-center text-sm font-semibold text-blue-800">Live Preview</div>
+                      <div className="p-4 scale-75 origin-top h-[600px] overflow-y-auto border-t">
+                          <iframe
+                              src={`/${slug}?preview=true`}
+                              className="w-full h-full border-0 pointer-events-none"
+                              title="Live Preview"
+                          />
+                      </div>
+                  </CardBody>
+              </Card>
+          )}
+
           <Card className="sticky top-4">
             <CardBody className="space-y-6">
               <div>
                   <h2 className="text-xl font-semibold mb-4">Settings</h2>
                   <h3 className="text-sm font-medium mb-2 text-gray-700">Template Layout</h3>
-                  <select
-                      className="w-full p-2 border rounded-md bg-white shadow-sm focus:ring-2 focus:ring-blue-500 outline-none"
-                      value={content.layout}
-                      onChange={e => setContent({...content, layout: e.target.value})}
-                  >
-                      <option value="default">Default Light</option>
-                      <option value="dark">Dark Developer</option>
-                  </select>
+                  <div className="grid grid-cols-2 gap-2">
+                      <button
+                          className={`p-2 border rounded-md text-sm ${content.layout === 'default' ? 'bg-blue-100 border-blue-500' : 'bg-white'}`}
+                          onClick={() => setContent({...content, layout: 'default'})}
+                      >Default Light</button>
+                      <button
+                          className={`p-2 border rounded-md text-sm ${content.layout === 'dark' ? 'bg-blue-100 border-blue-500' : 'bg-white'}`}
+                          onClick={() => setContent({...content, layout: 'dark'})}
+                      >Dark Developer</button>
+                      <button
+                          className={`p-2 border rounded-md text-sm ${content.layout === 'minimal' ? 'bg-blue-100 border-blue-500' : 'bg-white'}`}
+                          onClick={() => setContent({...content, layout: 'minimal'})}
+                      >Minimal Light</button>
+                      <button
+                          className={`p-2 border rounded-md text-sm ${content.layout === 'bold' ? 'bg-blue-100 border-blue-500' : 'bg-white'}`}
+                          onClick={() => setContent({...content, layout: 'bold'})}
+                      >Bold Creator</button>
+                      <button
+                          className={`p-2 border rounded-md text-sm col-span-2 ${content.layout === 'professional' ? 'bg-blue-100 border-blue-500' : 'bg-white'}`}
+                          onClick={() => setContent({...content, layout: 'professional'})}
+                      >Professional Services</button>
+                  </div>
               </div>
 
               <Divider />
