@@ -1,0 +1,10 @@
+
+> tech-academy@0.0.0 dev
+> vite
+
+
+  VITE v6.3.4  ready in 260 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+10:59:19 AM [vite] (client) hmr update /src/pages/Editor.tsx, /src/index.css
