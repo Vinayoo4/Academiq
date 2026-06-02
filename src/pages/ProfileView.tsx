@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useHistory } from 'react-router-dom';
 import { api, PageData } from '../services/api';
 import { DefaultTemplate } from '../templates/DefaultTemplate';
 import { DarkTemplate } from '../templates/DarkTemplate';
@@ -9,6 +9,7 @@ import { ProfessionalServicesTemplate } from '../templates/ProfessionalServicesT
 
 export const ProfileView: React.FC = () => {
     const { slug } = useParams<{ slug: string }>();
+    const history = useHistory();
     const [pageData, setPageData] = useState<PageData | null>(null);
     const [loading, setLoading] = useState(true);
 
@@ -80,7 +81,7 @@ export const ProfileView: React.FC = () => {
                 <h1 className="text-6xl font-bold text-gray-800">404</h1>
                 <p className="text-lg text-gray-600">Profile not found for <span className="font-mono text-gray-800">/{slug}</span></p>
                 <button
-                    onClick={() => window.location.href = '/'}
+                    onClick={() => history.push('/')}
                     className="mt-6 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
                 >
                     Create Your Blink Page

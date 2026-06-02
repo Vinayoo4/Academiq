@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { api, PageContent, SectionType, Service, Link, Testimonial } from '../services/api';
 import { Button, Input, Textarea, Card, CardBody, Switch, Divider } from '@heroui/react';
-import { useHistory } from 'react-router-dom';
 
 export const Editor: React.FC = () => {
-  const history = useHistory();
   const [content, setContent] = useState<PageContent | null>(null);
   const [saveStatus, setSaveStatus] = useState<string>('');
 
