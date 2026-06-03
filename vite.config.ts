@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg', 'offline.html'],
+      includeAssets: ['offline.html'],
       manifest: {
         name: 'Blink Page',
         short_name: 'BlinkPage',

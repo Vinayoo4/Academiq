@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { useHistory } from 'react-router-dom';
 import { api, PageData } from '../services/api';
 import { Button, Card, CardBody, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from '@heroui/react';
 
 export const Admin: React.FC = () => {
+    const history = useHistory();
     const [pages, setPages] = useState<PageData[]>([]);
 
     const loadPages = () => {
@@ -13,10 +15,11 @@ export const Admin: React.FC = () => {
         // Simple admin guard simulation
         const isAdmin = localStorage.getItem('blink_is_admin') !== 'false';
         if (!isAdmin) {
-            window.location.href = '/';
+            history.push('/');
+            return;
         }
         loadPages();
-    }, []);
+    }, [history]);
 
     const handleDelete = (id: string) => {
         if (window.confirm('Are you sure you want to delete this page?')) {
@@ -33,7 +36,7 @@ export const Admin: React.FC = () => {
                         <h1 className="text-2xl font-bold">Admin Dashboard</h1>
                         <p className="text-sm text-gray-500">Manage all published Blink Pages</p>
                     </div>
-                    <Button variant="flat" onPress={() => window.location.href = '/'}>Back to Editor</Button>
+                    <Button variant="flat" onPress={() => history.push('/')}>Back to Editor</Button>
                 </div>
 
                 <Card>
